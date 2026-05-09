@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Psychological Profile — Inner Architecture</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #08080f;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #ccc;
+  }
+  body {
+    min-height: 100vh;
+    padding: 36px 16px;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .header .meta-top {
+    font-size: 12px;
+    letter-spacing: 6px;
+    color: #555;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    color: #d4a843;
+    margin: 0;
+  }
+  .header .meta-bottom {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: #444;
+    margin-top: 8px;
+  }
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 3px;
+  }
+  .legend-bar {
+    width: 32px;
+    height: 3px;
+    border-radius: 1px;
+  }
+  .columns {
+    display: flex;
+    justify-content: space-between;
+    max-width: 980px;
+    margin: 0 auto 10px;
+    padding: 0 16px;
+  }
+  .col-hd {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: #d4a843;
+    width: 300px;
+  }
+  .col-psych {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: #7aa8c4;
+    text-align: right;
+    width: 260px;
+  }
+  .schematic-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    position: relative;
+  }
+  svg { display: block; width: 100%; }
+  .conn-path {
+    cursor: pointer;
+    fill: none;
+  }
+  .node-group {
+    cursor: pointer;
+  }
+  .node-rect {
+    transition: fill 0.2s, stroke 0.2s, stroke-width 0.2s;
+  }
+  .node-label {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 600;
+    letter-spacing: 2px;
+    pointer-events: none;
+  }
+  .node-sub {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: 1px;
+    pointer-events: none;
+  }
+  .tooltip {
+    min-height: 130px;
+    margin: 16px auto 0;
+    max-width: 720px;
+    padding: 22px 28px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid #1a1a2a;
+    border-radius: 6px;
+    transition: background 0.25s, border-color 0.25s;
+  }
+  .tooltip-section + .tooltip-section {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .tooltip-label {
+    font-size: 10px;
+    letter-spacing: 4px;
+    margin-bottom: 10px;
+  }
+  .tooltip-desc {
+    font-size: 15px;
+    font-style: italic;
+    color: #c8c8d8;
+    line-height: 1.7;
+  }
+  .tooltip-card-title {
+    font-size: 12px;
+    letter-spacing: 4px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .tooltip-card-sub {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #555;
+    margin-bottom: 14px;
+    font-style: italic;
+  }
+  .tooltip-empty {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #2a2a3a;
+    text-align: center;
+    padding-top: 42px;
+  }
+  .footer {
+    text-align: center;
+    margin-top: 32px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #222;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="meta-top">DRAGOS · MAY 17 1993 · CÂMPULUNG</div>
+    <h1>PSYCHOLOGICAL PROFILE · INNER ARCHITECTURE</h1>
+    <div class="meta-bottom">ORIGINS × PATTERNS</div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="columns">
+    <div class="col-hd">ORIGINS</div>
+    <div class="col-psych">PATTERNS</div>
+  </div>
+
+  <div class="schematic-wrap">
+    <svg id="schematic" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="980" height="1000">
+          <feGaussianBlur stdDeviation="3" result="coloredBlur" />
+          <feMerge>
+            <feMergeNode in="coloredBlur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <g id="connections"></g>
+      <g id="hd-nodes"></g>
+      <g id="psych-nodes"></g>
+      <g id="highlights"></g>
+    </svg>
+
+    <div class="tooltip" id="tooltip">
+      <div class="tooltip-empty" id="tooltip-empty">HOVER A LINE OR CLICK A CARD TO READ</div>
+      <div id="tooltip-content" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    COMPILED THROUGH CONVERSATION · APRIL 2026 · BUCHAREST
+  </div>
+
+<script>
+const HD_NODES = [
+  { id: "warm-conditional",   label: "WARM CONDITIONAL HOME",  sub: "Daily care · contingent love",          y: 0 },
+  { id: "father-erasure",     label: "FATHER'S SELF-ERASURE",  sub: "Love through labour, not words",         y: 1 },
+  { id: "comm-triangle",      label: "COMMUNICATION TRIANGLE", sub: "Parents talk through the son",           y: 2 },
+  { id: "mother-wound",       label: "MOTHER'S INHERITED WOUND", sub: "Second place since childhood",         y: 3 },
+  { id: "passive-aggressive", label: "PASSIVE-AGGRESSIVE WITHDRAWAL", sub: "Care withdrawn as control",       y: 4 },
+  { id: "villa-five",         label: "THE VILLA AT FIVE",      sub: "First lesson in apology",                 y: 5 },
+  { id: "authoritarian",      label: "AUTHORITARIAN SCHOOL",   sub: "Public evaluation as threat",             y: 6 },
+];
+
+const PSYCH_NODES = [
+  { id: "evaluation-terror",  label: "EVALUATION TERROR",       sub: "The Central Convergence",               y: 0 },
+  { id: "sentry",             label: "THE SENTRY",              sub: "Automatic Pre-Expression Scan",          y: 1 },
+  { id: "second-place",       label: "SECOND-PLACE WOUND",      sub: "Effort ≠ Being Chosen",                  y: 2 },
+  { id: "public-speaking",    label: "PUBLIC SPEAKING SHUTDOWN",sub: "Throat · Choking · Body Memory",         y: 3 },
+  { id: "interview-freeze",   label: "INTERVIEW FREEZE",        sub: "Original Terror Replicated",             y: 4 },
+  { id: "caretaking",         label: "CARETAKING TRAP",         sub: "Becoming the Floor",                     y: 5 },
+  { id: "unexpressed-anger",  label: "UNEXPRESSED ANGER",       sub: "Calibrated · Internal · Unreturned",    y: 6 },
+  { id: "sleep-3am",          label: "3AM SLEEP PATTERN",       sub: "Cortisol Inversion · Wired Nights",     y: 7 },
+];
+
+const CONNECTIONS = [
+  {
+    hd: "warm-conditional", psych: "sentry",
+    type: "installed",
+    label: "SECURITY SYSTEM INSTALLED",
+    desc: "Care could be withdrawn for the wrong expression. The nervous system learned to scan first, express second. The fractional pause that runs before every word now was first written into the family home.",
+  },
+  {
+    hd: "villa-five", psych: "public-speaking",
+    type: "installed",
+    label: "BODY MEMORY",
+    desc: "Both parents screamed at him until he was choking on his own tears. The throat-tightening when speaking publicly is not new — it's the same physical response the body learned at five, redeployed every time evaluation appears.",
+  },
+  {
+    hd: "authoritarian", psych: "evaluation-terror",
+    type: "installed",
+    label: "ROOT EQUATION",
+    desc: "Professors who screamed not for discipline but for their own amusement converted formal evaluation into nervous-system threat. The equation 'visibility under evaluation = danger' was wired in here, and has generalised to every authority structure since.",
+  },
+  {
+    hd: "authoritarian", psych: "interview-freeze",
+    type: "echo",
+    label: "STRUCTURAL REPLAY",
+    desc: "Every interview replicates the exact shape of the original threat: a person with power, formally evaluating, in a room with no exit. The response runs automatically because the structure is identical — the body recognises it before the mind does.",
+  },
+  {
+    hd: "mother-wound", psych: "second-place",
+    type: "echo",
+    label: "GENERATIONAL TRANSMISSION",
+    desc: "The mother was told as a child she was second place to a sibling who never arrived. The same wound — the unconscious belief that effort and merit do not reliably produce being chosen — arrived intact in the son. Three workplaces and multiple relationships have since confirmed it.",
+  },
+  {
+    hd: "father-erasure", psych: "caretaking",
+    type: "echo",
+    label: "INHERITED POSTURE",
+    desc: "The father's model: love expressed through labour, never through words. Present but emotionally unreachable. The same posture repeats in romantic life — becoming the floor others stand on, providing reliably, never quite asking to be met.",
+  },
+  {
+    hd: "comm-triangle", psych: "unexpressed-anger",
+    type: "compensation",
+    label: "NO RETURN PATH",
+    desc: "Direct expression was never modelled — parents communicated through a third. Anger that has nowhere safe to land doesn't disappear; it's processed internally, calibrated, never displaced, never returned. Signal without channel is the family's bequest.",
+  },
+  {
+    hd: "passive-aggressive", psych: "caretaking",
+    type: "compensation",
+    label: "INVERTED CONTRACT",
+    desc: "Care became contingent — withdrawn when she was upset. The compensation: provide care unconditionally, so the contingency never arises again. The trap is that this re-creates the same dynamic from the other side, with him as the one whose stability everyone organises around.",
+  },
+  {
+    hd: "authoritarian", psych: "sleep-3am",
+    type: "compensation",
+    label: "THE SAFE WINDOW",
+    desc: "A nervous system in chronic evaluation finally gets to be unwatched at night. The mind takes the silence to process everything that wasn't safe to surface in daylight. 3am isn't insomnia — it's the only window where the system has ever been allowed to fully exist.",
+  },
+];
+
+const TYPE_STYLES = {
+  installed:    { stroke: "#e74c3c", label: "#ff6b5e", bg: "rgba(231,76,60,0.14)" },
+  echo:         { stroke: "#e8c44e", label: "#f5d54e", bg: "rgba(232,196,78,0.14)" },
+  compensation: { stroke: "#5b8dee", label: "#7fb3f5", bg: "rgba(91,141,238,0.14)" },
+};
+
+// === Sizing ===
+const NODE_H = 80;
+const NODE_W = 260;
+const V_GAP = 100;
+const LEFT_X = 40;
+const SVG_W = 980;
+const RIGHT_X = SVG_W - LEFT_X - NODE_W;  // 680
+const PSYCH_ROWS = 8;
+const HD_ROWS = 7;
+const SVG_H = Math.max(HD_ROWS, PSYCH_ROWS) * V_GAP + 80;
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function nodeY(index) { return 40 + index * V_GAP; }
+function hdCenter(node) { return { x: LEFT_X + NODE_W, y: nodeY(node.y) + NODE_H / 2 }; }
+function psychCenter(node) { return { x: RIGHT_X, y: nodeY(node.y) + NODE_H / 2 }; }
+function bezierPath(x1, y1, x2, y2) {
+  const cx = (x1 + x2) / 2;
+  return `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`;
+}
+
+// === State ===
+let hoveredConn = null;
+let selectedCard = null;
+
+// === Build legend ===
+const legendEl = document.getElementById("legend");
+[
+  { type: "installed",    label: "INSTALLED" },
+  { type: "echo",         label: "ECHO" },
+  { type: "compensation", label: "COMPENSATION" },
+].forEach(({ type, label }) => {
+  const item = document.createElement("div");
+  item.className = "legend-item";
+  item.style.color = TYPE_STYLES[type].label;
+  const bar = document.createElement("div");
+  bar.className = "legend-bar";
+  bar.style.background = TYPE_STYLES[type].stroke;
+  item.appendChild(bar);
+  item.appendChild(document.createTextNode(label));
+  legendEl.appendChild(item);
+});
+
+// === Set viewBox ===
+document.getElementById("schematic").setAttribute("viewBox", `0 0 ${SVG_W} ${SVG_H}`);
+
+// === Build connections (base + highlight twins) ===
+const connG = document.getElementById("connections");
+const highlightG = document.getElementById("highlights");
+const connPaths = [];
+const highlightPaths = [];
+
+CONNECTIONS.forEach((conn, i) => {
+  const hdNode = HD_NODES.find(n => n.id === conn.hd);
+  const psychNode = PSYCH_NODES.find(n => n.id === conn.psych);
+  const a = hdCenter(hdNode);
+  const b = psychCenter(psychNode);
+  const style = TYPE_STYLES[conn.type];
+  const d = bezierPath(a.x, a.y, b.x, b.y);
+
+  const path = document.createElementNS(SVG_NS, "path");
+  path.setAttribute("d", d);
+  path.setAttribute("stroke", style.stroke);
+  path.setAttribute("stroke-width", "3");
+  path.setAttribute("stroke-opacity", "0.85");
+  path.setAttribute("fill", "none");
+  path.setAttribute("class", "conn-path");
+  path.addEventListener("mouseenter", () => { hoveredConn = i; updateView(); });
+  path.addEventListener("mouseleave", () => { hoveredConn = null; updateView(); });
+  connG.appendChild(path);
+  connPaths.push(path);
+
+  const hl = document.createElementNS(SVG_NS, "path");
+  hl.setAttribute("d", d);
+  hl.setAttribute("stroke", style.stroke);
+  hl.setAttribute("stroke-width", "6");
+  hl.setAttribute("stroke-opacity", "1");
+  hl.setAttribute("fill", "none");
+  hl.setAttribute("filter", "url(#glow)");
+  hl.setAttribute("pointer-events", "none");
+  hl.setAttribute("visibility", "hidden");
+  highlightG.appendChild(hl);
+  highlightPaths.push(hl);
+});
+
+// === Build node helper ===
+function buildNode(node, side) {
+  const isHd = side === "hd";
+  const x = isHd ? LEFT_X : RIGHT_X;
+  const labelColor = isHd ? "#d4a843" : "#9ab8cc";
+  const subColor = isHd ? "#7a6830" : "#2e5268";
+
+  const g = document.createElementNS(SVG_NS, "g");
+  g.setAttribute("class", "node-group");
+  g.dataset.cardId = node.id;
+  g.dataset.side = side;
+
+  const rect = document.createElementNS(SVG_NS, "rect");
+  rect.setAttribute("x", x);
+  rect.setAttribute("y", nodeY(node.y));
+  rect.setAttribute("width", NODE_W);
+  rect.setAttribute("height", NODE_H);
+  rect.setAttribute("rx", 5);
+  rect.setAttribute("class", "node-rect");
+  g.appendChild(rect);
+
+  const t1 = document.createElementNS(SVG_NS, "text");
+  t1.setAttribute("x", x + 18);
+  t1.setAttribute("y", nodeY(node.y) + 32);
+  t1.setAttribute("fill", labelColor);
+  t1.setAttribute("font-size", "12");
+  t1.setAttribute("class", "node-label");
+  t1.textContent = node.label;
+  g.appendChild(t1);
+
+  const t2 = document.createElementNS(SVG_NS, "text");
+  t2.setAttribute("x", x + 18);
+  t2.setAttribute("y", nodeY(node.y) + 54);
+  t2.setAttribute("fill", subColor);
+  t2.setAttribute("font-size", "11");
+  t2.setAttribute("class", "node-sub");
+  t2.textContent = node.sub;
+  g.appendChild(t2);
+
+  g.addEventListener("click", () => {
+    selectedCard = (selectedCard === node.id) ? null : node.id;
+    updateView();
+  });
+
+  return { group: g, rect };
+}
+
+const hdG = document.getElementById("hd-nodes");
+const hdRects = {};
+HD_NODES.forEach(node => {
+  const { group, rect } = buildNode(node, "hd");
+  hdG.appendChild(group);
+  hdRects[node.id] = rect;
+});
+
+const psychG = document.getElementById("psych-nodes");
+const psychRects = {};
+PSYCH_NODES.forEach(node => {
+  const { group, rect } = buildNode(node, "psych");
+  psychG.appendChild(group);
+  psychRects[node.id] = rect;
+});
+
+const tooltipEl = document.getElementById("tooltip");
+const tooltipEmpty = document.getElementById("tooltip-empty");
+const tooltipContent = document.getElementById("tooltip-content");
+
+function styleHdRect(rect, level) {
+  if (level === 2) {
+    rect.setAttribute("fill", "rgba(212,168,67,0.20)");
+    rect.setAttribute("stroke", "#d4a843");
+    rect.setAttribute("stroke-width", "2");
+  } else if (level === 1) {
+    rect.setAttribute("fill", "rgba(212,168,67,0.13)");
+    rect.setAttribute("stroke", "#d4a843");
+    rect.setAttribute("stroke-width", "1.5");
+  } else {
+    rect.setAttribute("fill", "rgba(212,168,67,0.04)");
+    rect.setAttribute("stroke", "#2a2415");
+    rect.setAttribute("stroke-width", "1");
+  }
+}
+function stylePsychRect(rect, level) {
+  if (level === 2) {
+    rect.setAttribute("fill", "rgba(122,168,196,0.20)");
+    rect.setAttribute("stroke", "#7aa8c4");
+    rect.setAttribute("stroke-width", "2");
+  } else if (level === 1) {
+    rect.setAttribute("fill", "rgba(122,168,196,0.13)");
+    rect.setAttribute("stroke", "#7aa8c4");
+    rect.setAttribute("stroke-width", "1.5");
+  } else {
+    rect.setAttribute("fill", "rgba(122,168,196,0.04)");
+    rect.setAttribute("stroke", "#152030");
+    rect.setAttribute("stroke-width", "1");
+  }
+}
+
+function updateView() {
+  let activeConnIndices = [];
+  if (hoveredConn !== null) {
+    activeConnIndices = [hoveredConn];
+  } else if (selectedCard !== null) {
+    CONNECTIONS.forEach((c, idx) => {
+      if (c.hd === selectedCard || c.psych === selectedCard) activeConnIndices.push(idx);
+    });
+  }
+
+  highlightPaths.forEach((hl, idx) => {
+    hl.setAttribute("visibility", activeConnIndices.includes(idx) ? "visible" : "hidden");
+  });
+
+  HD_NODES.forEach(node => {
+    let level = 0;
+    if (selectedCard === node.id) level = 2;
+    else if (activeConnIndices.some(idx => CONNECTIONS[idx].hd === node.id)) level = 1;
+    styleHdRect(hdRects[node.id], level);
+  });
+  PSYCH_NODES.forEach(node => {
+    let level = 0;
+    if (selectedCard === node.id) level = 2;
+    else if (activeConnIndices.some(idx => CONNECTIONS[idx].psych === node.id)) level = 1;
+    stylePsychRect(psychRects[node.id], level);
+  });
+
+  if (hoveredConn !== null) {
+    showConnectionTooltip(CONNECTIONS[hoveredConn]);
+  } else if (selectedCard !== null) {
+    showCardTooltip(selectedCard);
+  } else {
+    showEmptyTooltip();
+  }
+}
+
+function showConnectionTooltip(conn) {
+  const style = TYPE_STYLES[conn.type];
+  tooltipEl.style.background = style.bg;
+  tooltipEl.style.borderColor = style.stroke;
+  tooltipEmpty.style.display = "none";
+  tooltipContent.style.display = "block";
+  tooltipContent.innerHTML = `
+    <div class="tooltip-section">
+      <div class="tooltip-label" style="color:${style.label};">${conn.label}</div>
+      <div class="tooltip-desc">${escapeHtml(conn.desc)}</div>
+    </div>
+  `;
+}
+
+function showCardTooltip(cardId) {
+  const isHd = HD_NODES.some(n => n.id === cardId);
+  const cardNode = (isHd ? HD_NODES : PSYCH_NODES).find(n => n.id === cardId);
+  const accent = isHd ? "#d4a843" : "#7aa8c4";
+  const bgTint = isHd ? "rgba(212,168,67,0.08)" : "rgba(122,168,196,0.08)";
+  const related = CONNECTIONS.filter(c => c.hd === cardId || c.psych === cardId);
+
+  tooltipEl.style.background = bgTint;
+  tooltipEl.style.borderColor = accent;
+  tooltipEmpty.style.display = "none";
+  tooltipContent.style.display = "block";
+
+  const sectionsHtml = related.length === 0
+    ? `<div class="tooltip-desc" style="opacity:0.7;">No connections mapped for this node.</div>`
+    : related.map(c => {
+        const s = TYPE_STYLES[c.type];
+        return `
+          <div class="tooltip-section">
+            <div class="tooltip-label" style="color:${s.label};">${c.label}</div>
+            <div class="tooltip-desc">${escapeHtml(c.desc)}</div>
+          </div>
+        `;
+      }).join("");
+
+  tooltipContent.innerHTML = `
+    <div class="tooltip-card-title" style="color:${accent};">${escapeHtml(cardNode.label)}</div>
+    <div class="tooltip-card-sub">${escapeHtml(cardNode.sub)}</div>
+    ${sectionsHtml}
+  `;
+}
+
+function showEmptyTooltip() {
+  tooltipEl.style.background = "rgba(255,255,255,0.02)";
+  tooltipEl.style.borderColor = "#1a1a2a";
+  tooltipEmpty.style.display = "block";
+  tooltipContent.style.display = "none";
+  tooltipContent.innerHTML = "";
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+updateView();
+</script>
+</body>
+</html>
